@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOLT SHOTS — Redefine Your Limits</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,700&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP + Plugins -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: {} } }
+  </script>
+
+  <style>
+    /* ════════════════════════════════════════════
+       CSS VARS — dual theme
+    ════════════════════════════════════════════ */
+    :root {
+      --acc: #00e5ff;
+      --acc-glow: rgba(0, 229, 255, .36);
+      --acc-soft: rgba(0, 229, 255, .08);
+      --acc-mid: rgba(0, 229, 255, .18);
+      --trans: color .45s ease, background-color .45s ease,
+        border-color .45s ease, box-shadow .45s ease,
+        opacity .45s ease, fill .45s ease;
+    }
+
+    .dark {
+      --bg0: #06060c;
+      --bg1: #0c0c16;
+      --bg2: #12121e;
+      --surf: rgba(255, 255, 255, .04);
+      --surf2: rgba(255, 255, 255, .07);
+      --bdr: rgba(255, 255, 255, .08);
+      --bdr2: rgba(255, 255, 255, .15);
+      --txt: #f0f0f5;
+      --txt2: rgba(240, 240, 245, .52);
+      --txt3: rgba(240, 240, 245, .26);
+      --nav: rgba(6, 6, 12, .74);
+      --card: rgba(255, 255, 255, .04);
+      --noise: .03;
+      --ray: 0;
+      --shadow: rgba(0, 0, 0, .6);
+    }
+
+    :root:not(.dark) {
+      --bg0: #f4f5fa;
+      --bg1: #edf0f8;
+      --bg2: #e6eaf5;
+      --surf: rgba(255, 255, 255, .65);
+      --surf2: rgba(255, 255, 255, .92);
+      --bdr: rgba(0, 0, 0, .08);
+      --bdr2: rgba(0, 0, 0, .15);
+      --txt: #0f0f1e;
+      --txt2: rgba(15, 15, 30, .54);
+      --txt3: rgba(15, 15, 30, .3);
+      --nav: rgba(244, 245, 250, .84);
+      --card: rgba(255, 255, 255, .72);
+      --noise: .012;
+      --ray: 1;
+      --shadow: rgba(0, 0, 0, .14);
+    }
+
+    /* ════════════════════════════════════════════
+       BASE
+    ════════════════════════════════════════════ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Barlow Condensed', sans-serif;
+      background: var(--bg0);
+      color: var(--txt);
+      transition: var(--trans);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--acc);
+      border-radius: 99px;
+    }
+
+    /* ════════════════════════════════════════════
+       CURSOR
+    ════════════════════════════════════════════ */
+    #c-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--acc);
+      box-shadow: 0 0 12px var(--acc-glow);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 99999;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: background .3s, box-shadow .3s;
+    }
+
+    #c-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--acc);
+      opacity: .55;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 99998;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: width .2s, height .2s, border-color .3s, opacity .3s;
+    }
+
+    body:has(a:hover) #c-ring,
+    body:has(button:hover) #c-ring {
+      width: 50px;
+      height: 50px;
+      opacity: .95;
+    }
+
+    /* ════════════════════════════════════════════
+       NOISE TEXTURE
+    ════════════════════════════════════════════ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      pointer-events: none;
+      opacity: var(--noise);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+      transition: opacity .45s;
+    }
+
+    /* ════════════════════════════════════════════
+       THEME TOGGLE
+    ════════════════════════════════════════════ */
+    .tog {
+      width: 56px;
+      height: 28px;
+      border-radius: 99px;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      background: var(--surf2);
+      border: 1px solid var(--bdr2);
+      transition: background .45s, border-color .45s;
+    }
+
+    .tog::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--acc);
+      box-shadow: 0 0 8px var(--acc-glow);
+      transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), background .3s;
+    }
+
+    .dark .tog::after {
+      transform: translateX(0);
+    }
+
+    :root:not(.dark) .tog::after {
+      transform: translateX(28px);
+    }
+
+    .ti {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: .68rem;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .ti-moon {
+      left: 7px;
+    }
+
+    .ti-sun {
+      right: 7px;
+    }
+
+    .dark .ti-moon {
+      opacity: 1;
+      color: var(--acc);
+    }
+
+    .dark .ti-sun {
+      opacity: .3;
+      color: #f97316;
+    }
+
+    :root:not(.dark) .ti-moon {
+      opacity: .3;
+      color: var(--acc);
+    }
+
+    :root:not(.dark) .ti-sun {
+      opacity: 1;
+      color: #f97316;
+    }
+
+    /* ════════════════════════════════════════════
+       NAVBAR
+    ════════════════════════════════════════════ */
+    #nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 1000;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      background: var(--nav);
+      backdrop-filter: blur(24px) saturate(1.6);
+      -webkit-backdrop-filter: blur(24px) saturate(1.6);
+      border-bottom: 1px solid var(--bdr);
+      transition: var(--trans);
+    }
+
+    .n-logo {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.75rem;
+      letter-spacing: .12em;
+      text-decoration: none;
+      color: var(--acc);
+      text-shadow: 0 0 22px var(--acc-glow);
+      transition: color .3s, text-shadow .3s;
+    }
+
+    .n-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .n-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: .82rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--txt2);
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 3px;
+      transition: color .3s;
+    }
+
+    .n-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--acc);
+      transition: width .3s ease;
+    }
+
+    .n-links a:hover {
+      color: var(--acc);
+    }
+
+    .n-links a:hover::after {
+      width: 100%;
+    }
+
+    .n-right {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .n-cta {
+      background: var(--acc);
+      color: #000;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: .85rem;
+      letter-spacing: .12em;
+      padding: .52rem 1.35rem;
+      border-radius: .6rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 22px var(--acc-glow);
+      transition: transform .3s, box-shadow .3s;
+    }
+
+    .n-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 44px var(--acc-glow);
+    }
+
+    /* ════════════════════════════════════════════
+       HERO
+    ════════════════════════════════════════════ */
+    #hero {
+      height: 100vh;
+      min-height: 680px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg0);
+      transition: background .45s;
+    }
+
+    .h-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--bdr) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bdr) 1px, transparent 1px);
+      background-size: 55px 55px;
+      mask-image: radial-gradient(ellipse 75% 80% at 50% 50%, #000 0%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 80% at 50% 50%, #000 0%, transparent 85%);
+      transition: opacity .45s;
+    }
+
+    /* Day: light rays */
+    .h-rays {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--ray);
+      transition: opacity .45s;
+      background: conic-gradient(from 270deg at 50% -12%,
+          transparent 0deg,
+          rgba(255, 255, 200, .22) 14deg, transparent 28deg,
+          rgba(255, 255, 200, .16) 42deg, transparent 56deg,
+          rgba(255, 255, 200, .14) 70deg, transparent 84deg);
+    }
+
+    #h-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .h-inner {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 0 3rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .h-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .h-eye {
+      font-family: 'DM Mono', monospace;
+      font-size: .66rem;
+      letter-spacing: .32em;
+      color: var(--acc);
+      text-transform: uppercase;
+      transition: color .3s;
+    }
+
+    .h-hl {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: clamp(3.8rem, 6.5vw, 6rem);
+      line-height: .93;
+      text-transform: uppercase;
+      color: var(--txt);
+      transition: color .45s;
+    }
+
+    .h-hl em {
+      font-style: normal;
+      color: var(--acc);
+      text-shadow: 0 0 40px var(--acc-glow);
+      transition: color .3s, text-shadow .3s;
+    }
+
+    .h-sub {
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--txt2);
+      max-width: 340px;
+      line-height: 1.65;
+      transition: color .45s;
+    }
+
+    .h-stats {
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    .h-sv {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 2rem;
+      color: var(--acc);
+      transition: color .3s;
+    }
+
+    .h-sl {
+      font-size: .68rem;
+      letter-spacing: .16em;
+      color: var(--txt3);
+      text-transform: uppercase;
+      transition: color .45s;
+    }
+
+    .h-btns {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-p {
+      background: var(--acc);
+      color: #000;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1rem;
+      letter-spacing: .12em;
+      padding: .8rem 2rem;
+      border-radius: .75rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 28px var(--acc-glow);
+      transition: all .3s;
+    }
+
+    .btn-p:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 52px var(--acc-glow);
+    }
+
+    .btn-g {
+      background: transparent;
+      color: var(--txt2);
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1rem;
+      letter-spacing: .12em;
+      padding: .8rem 2rem;
+      border-radius: .75rem;
+      border: 1px solid var(--bdr2);
+      cursor: pointer;
+      transition: all .3s;
+    }
+
+    .btn-g:hover {
+      border-color: var(--acc);
+      color: var(--acc);
+    }
+
+    /* Can */
+    .can-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .can-aura {
+      position: absolute;
+      width: 290px;
+      height: 290px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--acc-glow) 0%, transparent 70%);
+      filter: blur(32px);
+      transition: background .7s;
+    }
+
+    #hero-can {
+      position: relative;
+      z-index: 2;
+      width: clamp(180px, 20vw, 260px);
+      filter: drop-shadow(0 0 34px var(--acc-glow)) drop-shadow(0 20px 40px var(--shadow));
+      transition: filter .7s;
+    }
+
+    .h-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1.4rem;
+    }
+
+    .h-pill {
+      background: var(--surf2);
+      border: 1px solid var(--bdr2);
+      border-radius: 99px;
+      padding: .38rem 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: .63rem;
+      letter-spacing: .14em;
+      color: var(--txt2);
+      text-transform: uppercase;
+      transition: var(--trans);
+    }
+
+    .h-pill span {
+      color: var(--acc);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .5rem;
+      z-index: 10;
+    }
+
+    .scroll-hint span {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .28em;
+      color: var(--txt3);
+      text-transform: uppercase;
+      transition: color .45s;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, transparent, var(--acc));
+      animation: spl 2s ease-in-out infinite;
+    }
+
+    @keyframes spl {
+
+      0%,
+      100% {
+        opacity: .25;
+        transform: scaleY(.5);
+        transform-origin: top
+      }
+
+      50% {
+        opacity: 1;
+        transform: scaleY(1)
+      }
+    }
+
+    /* ════════════════════════════════════════════
+       FLAVOR SECTION
+    ════════════════════════════════════════════ */
+    #flavors {
+      padding: 8rem 0;
+      background: var(--bg1);
+      position: relative;
+      overflow: hidden;
+      transition: background .65s;
+    }
+
+    #fl-wash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 65% 55% at 50% 50%, var(--acc-soft) 0%, transparent 75%);
+      transition: background .65s;
+    }
+
+    .sec-eye {
+      font-family: 'DM Mono', monospace;
+      font-size: .66rem;
+      letter-spacing: .3em;
+      color: var(--acc);
+      text-transform: uppercase;
+      transition: color .3s;
+    }
+
+    .sec-ttl {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      line-height: .95;
+      text-transform: uppercase;
+      color: var(--txt);
+      transition: color .45s;
+    }
+
+    .sec-ttl em {
+      font-style: normal;
+      color: var(--acc);
+      text-shadow: 0 0 28px var(--acc-glow);
+      transition: color .3s, text-shadow .3s;
+    }
+
+    .nbar {
+      width: 52px;
+      height: 2px;
+      background: var(--acc);
+      box-shadow: 0 0 10px var(--acc-glow);
+      border-radius: 1px;
+      margin: .7rem 0;
+      transition: background .3s, box-shadow .3s;
+    }
+
+    .fl-cards {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 2.5rem;
+    }
+
+    .fl-card {
+      width: 168px;
+      background: var(--card);
+      border: 1px solid var(--bdr);
+      border-radius: 1.1rem;
+      padding: 1.4rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      transition: all .35s ease;
+    }
+
+    :root:not(.dark) .fl-card {
+      box-shadow: 0 2px 18px rgba(0, 0, 0, .06);
+    }
+
+    .fl-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, var(--fc, transparent) 0%, transparent 68%);
+      opacity: 0;
+      transition: opacity .4s;
+    }
+
+    .fl-card:hover::before,
+    .fl-card.on::before {
+      opacity: .14;
+    }
+
+    .fl-card.on {
+      border-color: var(--fc, var(--acc)) !important;
+      box-shadow: 0 0 26px color-mix(in srgb, var(--fc, var(--acc)) 50%, transparent) !important;
+      transform: translateY(-4px);
+    }
+
+    .fl-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      margin: 0 auto .7rem;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .fl-nm {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: .07em;
+      color: var(--txt);
+      transition: color .45s;
+    }
+
+    .fl-sb {
+      font-size: .72rem;
+      color: var(--txt3);
+      letter-spacing: .06em;
+      margin-top: .2rem;
+      transition: color .45s;
+    }
+
+    .fl-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5rem;
+      margin-top: 4rem;
+      flex-wrap: wrap;
+    }
+
+    .sc-can {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #sc-can-img {
+      width: clamp(148px, 16vw, 220px);
+      filter: drop-shadow(0 0 38px var(--acc-glow));
+      transition: filter .65s;
+    }
+
+    :root:not(.dark) #sc-can-img {
+      filter: drop-shadow(0 16px 22px rgba(0, 0, 0, .16)) drop-shadow(0 0 18px var(--acc-glow));
+    }
+
+    .sc-info {
+      max-width: 360px;
+    }
+
+    #sc-name {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 2.8rem;
+      color: var(--acc);
+      text-shadow: 0 0 28px var(--acc-glow);
+      transition: color .65s, text-shadow .65s;
+    }
+
+    #sc-desc {
+      font-size: 1rem;
+      color: var(--txt2);
+      line-height: 1.7;
+      margin-top: .75rem;
+      transition: color .45s;
+    }
+
+    .fl-tags {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+    }
+
+    .f-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .13em;
+      padding: .3rem .82rem;
+      border-radius: 99px;
+      border: 1px solid var(--acc);
+      color: var(--acc);
+      text-transform: uppercase;
+      transition: all .65s;
+    }
+
+    /* ════════════════════════════════════════════
+       BENTO
+    ════════════════════════════════════════════ */
+    #ingredients {
+      padding: 8rem 0;
+      background: var(--bg0);
+      transition: background .45s;
+    }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.2rem;
+      margin-top: 4rem;
+    }
+
+    .bc {
+      background: var(--card);
+      border: 1px solid var(--bdr);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+      transition: var(--trans), transform .35s, box-shadow .35s;
+    }
+
+    :root:not(.dark) .bc {
+      box-shadow: 0 2px 20px rgba(0, 0, 0, .06);
+    }
+
+    .bc::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--acc-soft) 0%, transparent 58%);
+      opacity: 0;
+      transition: opacity .4s;
+      pointer-events: none;
+    }
+
+    .bc:hover::after {
+      opacity: 1;
+    }
+
+    .bc:hover {
+      border-color: var(--bdr2);
+      box-shadow: 0 20px 50px var(--shadow);
+    }
+
+    .b5 {
+      grid-column: span 5;
+    }
+
+    .b4 {
+      grid-column: span 4;
+    }
+
+    .b3 {
+      grid-column: span 3;
+    }
+
+    .b7 {
+      grid-column: span 7;
+    }
+
+    .b12 {
+      grid-column: span 12;
+    }
+
+    .bc-ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      background: var(--acc-soft);
+      border: 1px solid var(--acc);
+      box-shadow: 0 0 16px var(--acc-glow);
+      margin-bottom: 1.25rem;
+      transition: background .3s, border-color .3s, box-shadow .3s;
+    }
+
+    .bc-num {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 3.5rem;
+      line-height: 1;
+      color: var(--acc);
+      text-shadow: 0 0 22px var(--acc-glow);
+      transition: color .3s, text-shadow .3s;
+    }
+
+    .bc-ttl {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: .04em;
+      color: var(--txt);
+      margin-bottom: .5rem;
+      transition: color .45s;
+    }
+
+    .bc-body {
+      font-size: .9rem;
+      color: var(--txt2);
+      line-height: 1.7;
+      transition: color .45s;
+    }
+
+    .bar-r {
+      display: flex;
+      flex-direction: column;
+      gap: .85rem;
+      margin-top: .9rem;
+    }
+
+    .bar-i {
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+    }
+
+    .bar-l {
+      display: flex;
+      justify-content: space-between;
+      font-size: .78rem;
+      color: var(--txt2);
+      transition: color .45s;
+    }
+
+    .bar-t {
+      height: 4px;
+      background: var(--surf2);
+      border-radius: 2px;
+      overflow: hidden;
+      transition: background .45s;
+    }
+
+    .bar-f {
+      height: 100%;
+      background: var(--acc);
+      box-shadow: 0 0 6px var(--acc-glow);
+      border-radius: 2px;
+      width: 0;
+      transition: width 1.2s cubic-bezier(.25, .46, .45, .94), background .3s, box-shadow .3s;
+    }
+
+    .ring-s {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 2px solid var(--acc);
+      box-shadow: 0 0 26px var(--acc-glow), inset 0 0 16px var(--acc-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      transition: border-color .3s, box-shadow .3s;
+    }
+
+    /* ════════════════════════════════════════════
+       MARQUEE
+    ════════════════════════════════════════════ */
+    #mq {
+      padding: 2.75rem 0;
+      background: var(--bg1);
+      border-top: 1px solid var(--bdr);
+      border-bottom: 1px solid var(--bdr);
+      overflow: hidden;
+      transition: var(--trans);
+    }
+
+    .mq-trk {
+      display: flex;
+      width: max-content;
+      animation: mqS 24s linear infinite;
+    }
+
+    .mq-trk:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes mqS {
+      from {
+        transform: translateX(0)
+      }
+
+      to {
+        transform: translateX(-50%)
+      }
+    }
+
+    .mq-i {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+      letter-spacing: .12em;
+      white-space: nowrap;
+      padding: 0 2rem;
+      color: var(--txt3);
+      transition: color .45s;
+    }
+
+    .mq-i.hi {
+      color: var(--acc);
+      text-shadow: 0 0 16px var(--acc-glow);
+    }
+
+    /* ════════════════════════════════════════════
+       TESTIMONIALS
+    ════════════════════════════════════════════ */
+    #testi {
+      padding: 8rem 0;
+      background: var(--bg2);
+      transition: background .45s;
+    }
+
+    .t-wrap {
+      position: relative;
+      overflow: hidden;
+      margin-top: 3rem;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--bdr);
+      border-radius: 1.5rem;
+      transition: var(--trans);
+    }
+
+    :root:not(.dark) .t-wrap {
+      box-shadow: 0 4px 28px rgba(0, 0, 0, .07);
+    }
+
+    .t-trk {
+      display: flex;
+      transition: transform .6s cubic-bezier(.25, .46, .45, .94);
+    }
+
+    .t-slide {
+      min-width: 100%;
+      padding: 3rem;
+      display: flex;
+      gap: 2rem;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .t-av {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid var(--acc);
+      box-shadow: 0 0 14px var(--acc-glow);
+      object-fit: cover;
+      transition: border-color .3s, box-shadow .3s;
+    }
+
+    .t-body {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .t-stars {
+      color: var(--acc);
+      font-size: .85rem;
+      margin-bottom: .6rem;
+      transition: color .3s;
+    }
+
+    .t-quote {
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--txt2);
+      line-height: 1.75;
+      font-style: italic;
+      margin-bottom: 1rem;
+      transition: color .45s;
+    }
+
+    .t-name {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1rem;
+      letter-spacing: .07em;
+      color: var(--txt);
+      transition: color .45s;
+    }
+
+    .t-role {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      color: var(--acc);
+      letter-spacing: .14em;
+      transition: color .3s;
+    }
+
+    .t-dots {
+      display: flex;
+      gap: .6rem;
+      justify-content: center;
+      margin-top: 1.75rem;
+    }
+
+    .t-dot {
+      height: 7px;
+      width: 7px;
+      border-radius: 99px;
+      background: var(--bdr2);
+      cursor: pointer;
+      transition: all .3s;
+    }
+
+    .t-dot.on {
+      background: var(--acc);
+      box-shadow: 0 0 8px var(--acc-glow);
+      width: 22px;
+    }
+
+    /* ════════════════════════════════════════════
+       CHECKOUT
+    ════════════════════════════════════════════ */
+    #checkout {
+      padding: 8rem 0;
+      background: var(--bg0);
+      position: relative;
+      overflow: hidden;
+      transition: background .45s;
+    }
+
+    #checkout::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 55% 65% at 50% 50%, var(--acc-soft) 0%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .co-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+      position: relative;
+      z-index: 1;
+    }
+
+    .p-card {
+      background: var(--card);
+      border: 1px solid var(--bdr2);
+      border-radius: 1.5rem;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+      transition: var(--trans);
+    }
+
+    :root:not(.dark) .p-card {
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .1);
+    }
+
+    .p-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--acc), transparent);
+    }
+
+    .p-price {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 3.8rem;
+      line-height: 1;
+      color: var(--acc);
+      text-shadow: 0 0 26px var(--acc-glow);
+      transition: color .3s, text-shadow .3s;
+    }
+
+    .p-per {
+      font-family: 'DM Mono', monospace;
+      font-size: .64rem;
+      letter-spacing: .16em;
+      color: var(--txt3);
+      margin-top: .25rem;
+      transition: color .45s;
+    }
+
+    .qty-wr {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--bdr2);
+      border-radius: .75rem;
+      overflow: hidden;
+      width: fit-content;
+      transition: border-color .45s;
+    }
+
+    .qty-b {
+      width: 44px;
+      height: 44px;
+      background: var(--surf);
+      border: none;
+      color: var(--txt);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .25s, color .25s;
+    }
+
+    .qty-b:hover {
+      background: var(--acc-soft);
+      color: var(--acc);
+    }
+
+    .qty-d {
+      width: 54px;
+      height: 44px;
+      text-align: center;
+      background: transparent;
+      border: none;
+      color: var(--txt);
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.35rem;
+      outline: none;
+      transition: color .45s;
+    }
+
+    .co-btn {
+      width: 100%;
+      padding: 1rem;
+      border-radius: .75rem;
+      border: none;
+      background: var(--acc);
+      color: #000;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: .18em;
+      cursor: pointer;
+      box-shadow: 0 0 28px var(--acc-glow);
+      position: relative;
+      overflow: hidden;
+      transition: all .3s;
+    }
+
+    .co-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%);
+      transform: translateX(-100%);
+      animation: shimmer 2.8s infinite;
+    }
+
+    @keyframes shimmer {
+      from {
+        transform: translateX(-100%)
+      }
+
+      to {
+        transform: translateX(100%)
+      }
+    }
+
+    .co-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 52px var(--acc-glow);
+    }
+
+    .co-btn.alt {
+      background: var(--surf2);
+      color: var(--txt2);
+      box-shadow: none;
+    }
+
+    .co-btn.alt:hover {
+      border: 1px solid var(--acc);
+      color: var(--acc);
+      box-shadow: none;
+    }
+
+    .trust {
+      display: flex;
+      gap: .6rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .trust-p {
+      font-family: 'DM Mono', monospace;
+      font-size: .56rem;
+      letter-spacing: .1em;
+      padding: .28rem .65rem;
+      border-radius: 6px;
+      border: 1px solid var(--bdr);
+      color: var(--txt3);
+      text-transform: uppercase;
+      transition: var(--trans);
+    }
+
+    .feat-l {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .feat-i {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .feat-ico {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .95rem;
+      background: var(--acc-soft);
+      border: 1px solid var(--acc);
+      transition: background .3s, border-color .3s;
+    }
+
+    .feat-t {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.04rem;
+      letter-spacing: .05em;
+      color: var(--txt);
+      transition: color .45s;
+    }
+
+    .feat-b {
+      font-size: .88rem;
+      color: var(--txt2);
+      margin-top: .15rem;
+      transition: color .45s;
+    }
+
+    /* ════════════════════════════════════════════
+       PAYMENT MODAL
+    ════════════════════════════════════════════ */
+    #modal-ov {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(0, 0, 0, .78);
+      backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    #modal-ov.open {
+      display: flex;
+    }
+
+    .m-box {
+      background: var(--bg1);
+      border: 1px solid var(--bdr2);
+      border-radius: 1.5rem;
+      padding: 2.5rem;
+      width: min(440px, 100%);
+      position: relative;
+      transition: var(--trans);
+    }
+
+    :root:not(.dark) .m-box {
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .14);
+    }
+
+    .m-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--acc), transparent);
+    }
+
+    .m-close {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surf2);
+      border: none;
+      color: var(--txt2);
+      cursor: pointer;
+      font-size: .9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s;
+    }
+
+    .m-close:hover {
+      background: var(--bdr2);
+    }
+
+    .m-ttl {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.9rem;
+      letter-spacing: .04em;
+      color: var(--txt);
+      transition: color .45s;
+    }
+
+    .m-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .2em;
+      color: var(--txt3);
+      margin-bottom: 1.75rem;
+      transition: color .45s;
+    }
+
+    .f-lbl {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .15em;
+      color: var(--txt3);
+      text-transform: uppercase;
+      margin-bottom: .35rem;
+      display: block;
+      transition: color .45s;
+    }
+
+    .f-inp {
+      width: 100%;
+      background: var(--surf);
+      border: 1px solid var(--bdr2);
+      border-radius: .6rem;
+      padding: .72rem 1rem;
+      color: var(--txt);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      transition: var(--trans), border-color .25s, box-shadow .25s;
+    }
+
+    .f-inp:focus {
+      border-color: var(--acc);
+      box-shadow: 0 0 0 3px var(--acc-soft);
+    }
+
+    .ord-box {
+      background: var(--surf);
+      border: 1px solid var(--bdr);
+      border-radius: .75rem;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      transition: var(--trans);
+    }
+
+    .ord-r {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: .45rem;
+      font-size: .9rem;
+      color: var(--txt2);
+      transition: color .45s;
+    }
+
+    .ord-r.tot {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.2rem;
+      color: var(--acc);
+      border-top: 1px solid var(--bdr);
+      padding-top: .45rem;
+      margin-top: .45rem;
+      margin-bottom: 0;
+      transition: color .3s, border-color .45s;
+    }
+
+    #pay-res {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .1em;
+      text-align: center;
+      margin-top: .9rem;
+    }
+
+    /* ════════════════════════════════════════════
+       FOOTER
+    ════════════════════════════════════════════ */
+    footer {
+      padding: 4rem 0 2rem;
+      background: var(--bg0);
+      border-top: 1px solid var(--bdr);
+      transition: var(--trans);
+    }
+
+    .ft-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .ft-logo {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: .14em;
+      color: var(--acc);
+      text-shadow: 0 0 18px var(--acc-glow);
+      margin-bottom: .9rem;
+      transition: color .3s, text-shadow .3s;
+    }
+
+    .ft-desc {
+      font-size: .9rem;
+      color: var(--txt2);
+      line-height: 1.7;
+      max-width: 270px;
+      transition: color .45s;
+    }
+
+    .ft-h {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: .9rem;
+      letter-spacing: .1em;
+      color: var(--txt3);
+      margin-bottom: 1.1rem;
+      text-transform: uppercase;
+      transition: color .45s;
+    }
+
+    .ft-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+    }
+
+    .ft-links a {
+      font-size: .9rem;
+      color: var(--txt2);
+      text-decoration: none;
+      transition: color .25s;
+    }
+
+    .ft-links a:hover {
+      color: var(--acc);
+    }
+
+    .ft-bot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--bdr);
+      transition: border-color .45s;
+    }
+
+    .ft-copy {
+      font-family: 'DM Mono', monospace;
+      font-size: .56rem;
+      letter-spacing: .12em;
+      color: var(--txt3);
+      text-transform: uppercase;
+      transition: color .45s;
+    }
+
+    .socials {
+      display: flex;
+      gap: .6rem;
+    }
+
+    .soc-a {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--surf2);
+      border: 1px solid var(--bdr);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .8rem;
+      color: var(--txt2);
+      text-decoration: none;
+      transition: all .25s;
+    }
+
+    .soc-a:hover {
+      border-color: var(--acc);
+      color: var(--acc);
+      box-shadow: 0 0 12px var(--acc-glow);
+    }
+
+    /* ════════════════════════════════════════════
+       UTILS
+    ════════════════════════════════════════════ */
+    .ctr {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 2.5rem;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(48px);
+    }
+
+    /* ════════════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════════════ */
+    @media(max-width:1024px) {
+      .h-inner {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .h-right {
+        display: none;
+      }
+
+      .b5,
+      .b4,
+      .b3 {
+        grid-column: span 6;
+      }
+
+      .b7 {
+        grid-column: span 12;
+      }
+
+      .co-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ft-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media(max-width:768px) {
+      .n-links {
+        display: none;
+      }
+
+      .h-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .can-wrap {
+        display: none;
+      }
+
+      .b5,
+      .b4,
+      .b3,
+      .b7 {
+        grid-column: span 12;
+      }
+
+      .ft-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="c-dot"></div>
+  <div id="c-ring"></div>
+
+  <!-- ──────────────────────────────────────────
+     NAVBAR
+────────────────────────────────────────── -->
+  <nav id="nav">
+    <a href="#" class="n-logo">VOLT SHOTS</a>
+    <ul class="n-links">
+      <li><a href="#flavors">Flavors</a></li>
+      <li><a href="#ingredients">Formula</a></li>
+      <li><a href="#testi">Reviews</a></li>
+      <li><a href="#checkout">Shop</a></li>
+    </ul>
+    <div class="n-right">
+      <div class="tog" id="tog" role="switch" aria-checked="true" tabindex="0" title="Toggle Day / Night">
+        <i class="fa-solid fa-moon ti ti-moon"></i>
+        <i class="fa-solid fa-sun ti ti-sun"></i>
+      </div>
+      <button class="n-cta" onclick="openModal()">BUY NOW</button>
+    </div>
+  </nav>
+
+  <!-- ──────────────────────────────────────────
+     HERO
+────────────────────────────────────────── -->
+  <section id="hero">
+    <div class="h-grid"></div>
+    <div class="h-rays"></div>
+    <canvas id="h-canvas"></canvas>
+
+    <div class="h-inner">
+      <div class="h-left">
+        <div class="h-eye reveal">⚡ NEXT-GEN HYDRATION TECH</div>
+        <h1 class="h-hl reveal">REDEFINE<br>YOUR<br><em>LIMITS</em></h1>
+        <p class="h-sub reveal">The world's most advanced hydration formula — built for athletes, creators, and anyone
+          who refuses to slow down.</p>
+        <div class="h-stats reveal">
+          <div>
+            <div class="h-sv">0g</div>
+            <div class="h-sl">Sugar</div>
+          </div>
+          <div>
+            <div class="h-sv">3</div>
+            <div class="h-sl">Flavors</div>
+          </div>
+          <div>
+            <div class="h-sv">10×</div>
+            <div class="h-sl">Electrolytes</div>
+          </div>
+        </div>
+        <div class="h-btns reveal">
+          <button class="btn-p" onclick="document.querySelector('#checkout').scrollIntoView({behavior:'smooth'})">ORDER
+            NOW</button>
+          <button class="btn-g" onclick="document.querySelector('#flavors').scrollIntoView({behavior:'smooth'})">EXPLORE
+            FLAVORS</button>
+        </div>
+      </div>
+
+      <div class="can-wrap">
+        <div class="can-aura" id="hero-aura"></div>
+        <img id="hero-can" src="shopping.jpg" alt="VOLT SHOTS Energy Drink Can" />
+      </div>
+
+      <div class="h-right">
+        <div class="h-pill">🏆 #1 Rated Hydration</div>
+        <div class="h-pill">Trusted by <span>2.4M+</span> Athletes</div>
+        <div class="h-pill">Ships to <span>80+</span> Countries</div>
+        <div class="h-pill">Rated <span>4.9 ★</span></div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Scroll to explore</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ──────────────────────────────────────────
+     FLAVORS
+────────────────────────────────────────── -->
+  <section id="flavors">
+    <div id="fl-wash"></div>
+    <div class="ctr" style="position:relative;z-index:1;">
+      <div class="sec-eye reveal">02 — PICK YOUR SURGE</div>
+      <div class="nbar"></div>
+      <h2 class="sec-ttl reveal">SELECT<br><em>YOUR WEAPON</em></h2>
+      <div class="fl-cards" id="fl-grid"></div>
+      <div class="fl-showcase">
+        <div class="sc-can"><img id="sc-can-img"
+            src="https://placehold.co/220x440/0c0c16/00e5ff?text=VOLT SHOTS&font=montserrat" alt="Flavor Can" /></div>
+        <div class="sc-info">
+          <p class="sec-eye">CURRENT SELECTION</p>
+          <h3 id="sc-name">TROPICAL NEON</h3>
+          <p id="sc-desc">Mango, pineapple and coconut meet our proprietary ElectroCore™ matrix for peak tropical
+            replenishment.</p>
+          <div class="fl-tags" id="sc-tags"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────────────────────────────────────
+     INGREDIENTS BENTO
+────────────────────────────────────────── -->
+  <section id="ingredients">
+    <div class="ctr">
+      <div class="sec-eye reveal">03 — THE FORMULA</div>
+      <div class="nbar"></div>
+      <h2 class="sec-ttl reveal">WHAT'S<br><em>INSIDE</em></h2>
+      <div class="bento">
+        <!-- Zero Sugar -->
+        <div class="bc b5 reveal" data-tilt>
+          <div class="bc-ico">🚫</div>
+          <div class="bc-num">0g</div>
+          <div class="bc-ttl">ZERO SUGAR</div>
+          <div class="bc-body">Sweetened with natural stevia & monk fruit. All the energy, zero the guilt — and zero the
+            crash.</div>
+        </div>
+        <!-- Electrolytes -->
+        <div class="bc b4 reveal" data-tilt>
+          <div class="bc-ico">⚡</div>
+          <div class="bc-ttl">ELECTROLYTE MATRIX</div>
+          <div class="bar-r">
+            <div class="bar-i">
+              <div class="bar-l"><span>Sodium</span><span>420mg</span></div>
+              <div class="bar-t">
+                <div class="bar-f" data-w="85"></div>
+              </div>
+            </div>
+            <div class="bar-i">
+              <div class="bar-l"><span>Potassium</span><span>380mg</span></div>
+              <div class="bar-t">
+                <div class="bar-f" data-w="75"></div>
+              </div>
+            </div>
+            <div class="bar-i">
+              <div class="bar-l"><span>Magnesium</span><span>200mg</span></div>
+              <div class="bar-t">
+                <div class="bar-f" data-w="50"></div>
+              </div>
+            </div>
+            <div class="bar-i">
+              <div class="bar-l"><span>Calcium</span><span>150mg</span></div>
+              <div class="bar-t">
+                <div class="bar-f" data-w="38"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- 0 Calories -->
+        <div class="bc b3 reveal" data-tilt
+          style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;">
+          <div class="ring-s">
+            <div class="bc-num" style="font-size:2.4rem;">0</div>
+            <div class="bc-body" style="font-size:.7rem;text-align:center;">CALORIES</div>
+          </div>
+          <div class="bc-body" style="text-align:center;font-size:.76rem;">Per 500ml serving</div>
+        </div>
+        <!-- B-Vitamins -->
+        <div class="bc b7 reveal" data-tilt>
+          <div class="bc-ico">💊</div>
+          <div class="bc-ttl">B-VITAMIN COMPLEX</div>
+          <div class="bc-body" style="margin-bottom:1rem;">Six essential B-vitamins optimised for energy metabolism,
+            cognitive output, and cellular repair.</div>
+          <div style="display:flex;gap:.55rem;flex-wrap:wrap;">
+            <span class="f-tag">B1</span><span class="f-tag">B2</span><span class="f-tag">B3 Niacin</span><span
+              class="f-tag">B6</span><span class="f-tag">B9 Folate</span><span class="f-tag">B12</span>
+          </div>
+        </div>
+        <!-- 3x Hydration -->
+        <div class="bc b4 reveal" data-tilt>
+          <div class="bc-ico">💧</div>
+          <div class="bc-num" style="font-size:2.8rem;">3×</div>
+          <div class="bc-ttl">FASTER HYDRATION</div>
+          <div class="bc-body">ClearFlux™ absorbs 3× faster than water — peak hydration in under 15 minutes.</div>
+        </div>
+        <!-- Vegan -->
+        <div class="bc b3 reveal" data-tilt style="border-color:var(--acc);background:var(--acc-soft);">
+          <div class="bc-ico">🌱</div>
+          <div class="bc-ttl">100% VEGAN</div>
+          <div class="bc-body">No animal products. WADA compliant for pro athletes.</div>
+        </div>
+        <!-- Antioxidants -->
+        <div class="bc b5 reveal" data-tilt>
+          <div class="bc-ico">🛡️</div>
+          <div class="bc-ttl">ANTIOXIDANT SHIELD</div>
+          <div class="bar-r">
+            <div class="bar-i">
+              <div class="bar-l"><span>Vitamin C</span><span>100% DV</span></div>
+              <div class="bar-t">
+                <div class="bar-f" data-w="100"></div>
+              </div>
+            </div>
+            <div class="bar-i">
+              <div class="bar-l"><span>Vitamin E</span><span>80% DV</span></div>
+              <div class="bar-t">
+                <div class="bar-f" data-w="80"></div>
+              </div>
+            </div>
+            <div class="bar-i">
+              <div class="bar-l"><span>Zinc</span><span>60% DV</span></div>
+              <div class="bar-t">
+                <div class="bar-f" data-w="60"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────────────────────────────────────
+     MARQUEE
+────────────────────────────────────────── -->
+  <section id="mq">
+    <div class="mq-trk" id="mq-trk"></div>
+  </section>
+
+  <!-- ──────────────────────────────────────────
+     TESTIMONIALS
+────────────────────────────────────────── -->
+  <section id="testi">
+    <div class="ctr">
+      <div class="sec-eye reveal">05 — SOCIAL PROOF</div>
+      <div class="nbar"></div>
+      <h2 class="sec-ttl reveal">THE COMMUNITY<br><em>SPEAKS</em></h2>
+      <div class="t-wrap">
+        <div class="t-trk" id="t-trk">
+          <div class="t-slide">
+            <img class="t-av" src="https://i.pravatar.cc/60?img=11" alt="Rahul M." />
+            <div class="t-body">
+              <div class="t-stars">★★★★★</div>
+              <div class="t-quote">I've tried every sports drink on the market. VOLT SHOTS isn't even in the same
+                category —
+                it's like comparing a supercar to a bicycle. My training sessions improved noticeably within the first
+                week. Berry Blast is absolute fire.</div>
+              <div class="t-name">Rahul Mehta</div>
+              <div class="t-role">// PROFESSIONAL TRIATHLETE</div>
+            </div>
+          </div>
+          <div class="t-slide">
+            <img class="t-av" src="https://i.pravatar.cc/60?img=5" alt="Priya S." />
+            <div class="t-body">
+              <div class="t-stars">★★★★★</div>
+              <div class="t-quote">As a developer pulling 14-hour sessions, hydration is everything. VOLT SHOTS keeps me
+                sharp without any crashes or jitters. The zero-sugar formula was the deal-breaker — and Citrus Surge
+                tastes incredible.</div>
+              <div class="t-name">Priya Sharma</div>
+              <div class="t-role">// SENIOR GAME DEVELOPER</div>
+            </div>
+          </div>
+          <div class="t-slide">
+            <img class="t-av" src="https://i.pravatar.cc/60?img=33" alt="Aiden K." />
+            <div class="t-body">
+              <div class="t-stars">★★★★★</div>
+              <div class="t-quote">VOLT SHOTS Tropical Neon hit different after my marathon. Nothing replenishes
+                electrolytes
+                this fast while still tasting incredible. My recovery times dropped by a full day. This is the product
+                I've been searching for my entire career.</div>
+              <div class="t-name">Aiden Kowalski</div>
+              <div class="t-role">// MARATHON RUNNER & COACH</div>
+            </div>
+          </div>
+        </div>
+        <div class="t-dots" id="t-dots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────────────────────────────────────
+     CHECKOUT
+────────────────────────────────────────── -->
+  <section id="checkout">
+    <div class="ctr">
+      <div class="sec-eye reveal">06 — ORDER</div>
+      <div class="nbar"></div>
+      <h2 class="sec-ttl reveal">FUEL YOUR<br><em>SURGE</em></h2>
+      <div class="co-grid" style="margin-top:4rem;">
+        <div class="p-card reveal">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;">
+            <div>
+              <div class="sec-eye" style="margin-bottom:.4rem;">STARTER PACK</div>
+              <div class="p-price" id="price-d">₹499</div>
+              <div class="p-per">Per 12-pack case</div>
+            </div>
+            <div class="h-pill" style="font-size:.58rem;">MOST POPULAR</div>
+          </div>
+          <div style="margin-bottom:1.2rem;">
+            <label class="f-lbl">Flavor</label>
+            <select id="co-flavor" class="f-inp" onchange="onCoFlavor()">
+              <option value="tropical">Tropical Neon</option>
+              <option value="berry">Berry Blast</option>
+              <option value="citrus">Citrus Surge</option>
+            </select>
+          </div>
+          <div style="margin-bottom:1.5rem;">
+            <label class="f-lbl">Quantity (cases)</label>
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div class="qty-wr">
+                <button class="qty-b" onclick="chQty(-1)">−</button>
+                <input class="qty-d" type="number" id="qty" value="1" min="1" max="99" readonly />
+                <button class="qty-b" onclick="chQty(1)">+</button>
+              </div>
+              <div style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--txt3);">= <span id="tot-d"
+                  style="color:var(--acc);">₹499</span></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.75rem;">
+            <button class="co-btn" onclick="openModal()">⚡ CHECKOUT SECURELY</button>
+            <button class="co-btn alt" onclick="openModal()">🔒 PAY WITH RAZORPAY</button>
+          </div>
+          <div class="trust">
+            <span class="trust-p">🔒 SSL</span>
+            <span class="trust-p">↩ 30-Day Returns</span>
+            <span class="trust-p">🚚 Free Shipping</span>
+            <span class="trust-p">✓ WADA Safe</span>
+          </div>
+        </div>
+
+        <div class="feat-l reveal" style="padding-top:1rem;">
+          <div>
+            <div class="sec-eye" style="margin-bottom:.5rem;">WHY VOLT SHOTS?</div>
+            <h3
+              style="font-family:'Black Han Sans',sans-serif;font-size:2.4rem;text-transform:uppercase;color:var(--txt);line-height:1.05;transition:color .45s;">
+              THE SMART CHOICE FOR<br><span style="color:var(--acc);">PEAK HUMANS</span></h3>
+          </div>
+          <div class="feat-i">
+            <div class="feat-ico">⚡</div>
+            <div>
+              <div class="feat-t">10× ELECTROLYTE DENSITY</div>
+              <div class="feat-b">More electrolytes per serving than leading sports drinks — without the sugar overload.
+              </div>
+            </div>
+          </div>
+          <div class="feat-i">
+            <div class="feat-ico">🧬</div>
+            <div>
+              <div class="feat-t">CLINICALLY TESTED</div>
+              <div class="feat-b">Formulated with sports scientists at two Tier-1 research labs.</div>
+            </div>
+          </div>
+          <div class="feat-i">
+            <div class="feat-ico">🌍</div>
+            <div>
+              <div class="feat-t">SUSTAINABLE PACKAGING</div>
+              <div class="feat-b">100% recyclable cans. Carbon-neutral shipping above ₹999.</div>
+            </div>
+          </div>
+          <div class="feat-i">
+            <div class="feat-ico">🔄</div>
+            <div>
+              <div class="feat-t">SUBSCRIBE & SAVE 20%</div>
+              <div class="feat-b">Monthly subscription at a permanent 20% discount — never run dry again.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────────────────────────────────────
+     FOOTER
+────────────────────────────────────────── -->
+  <footer>
+    <div class="ctr">
+      <div class="ft-grid">
+        <div>
+          <div class="ft-logo">VOLT SHOTS</div>
+          <p class="ft-desc">Engineered for peak performance. Trusted by 2.4 million athletes, gamers, and creators who
+            refuse to settle for ordinary.</p>
+          <div class="socials" style="margin-top:1.5rem;">
+            <a href="#" class="soc-a">𝕏</a>
+            <a href="#" class="soc-a">in</a>
+            <a href="#" class="soc-a">ig</a>
+            <a href="#" class="soc-a">yt</a>
+          </div>
+        </div>
+        <div>
+          <div class="ft-h">Product</div>
+          <ul class="ft-links">
+            <li><a href="#">Flavors</a></li>
+            <li><a href="#">Ingredients</a></li>
+            <li><a href="#">Research</a></li>
+            <li><a href="#">Certifications</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="ft-h">Company</div>
+          <ul class="ft-links">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="ft-h">Support</div>
+          <ul class="ft-links">
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Returns</a></li>
+            <li><a href="#">Shipping</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ft-bot">
+        <div class="ft-copy">© 2025 VOLT SHOTS LABS PVT. LTD. ALL RIGHTS RESERVED.</div>
+        <div style="display:flex;gap:2rem;">
+          <a href="#"
+            style="font-family:'DM Mono',monospace;font-size:.56rem;color:var(--txt3);text-decoration:none;letter-spacing:.12em;text-transform:uppercase;">Privacy</a>
+          <a href="#"
+            style="font-family:'DM Mono',monospace;font-size:.56rem;color:var(--txt3);text-decoration:none;letter-spacing:.12em;text-transform:uppercase;">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ──────────────────────────────────────────
+     PAYMENT MODAL
+────────────────────────────────────────── -->
+  <div id="modal-ov">
+    <div class="m-box">
+      <button class="m-close" onclick="closeModal()">✕</button>
+      <div class="m-ttl">SECURE CHECKOUT</div>
+      <div class="m-sub">// POWERED BY RAZORPAY + STRIPE</div>
+      <div class="ord-box">
+        <div class="ord-r"><span>VOLT SHOTS <span id="m-fl">Tropical Neon</span></span><span>₹<span
+              id="m-unit">499</span></span></div>
+        <div class="ord-r"><span style="color:var(--txt3);">Qty</span><span>×<span id="m-qty">1</span></span></div>
+        <div class="ord-r"><span style="color:var(--txt3);">Shipping</span><span style="color:#22c55e;">FREE</span>
+        </div>
+        <div class="ord-r tot"><span>TOTAL</span><span>₹<span id="m-tot">499</span></span></div>
+      </div>
+      <div style="display:flex;gap:.45rem;margin-bottom:1.5rem;">
+        <span
+          style="padding:.22rem .5rem;background:var(--surf2);border-radius:5px;font-family:'DM Mono',monospace;font-size:.55rem;color:var(--txt3);">VISA</span>
+        <span
+          style="padding:.22rem .5rem;background:var(--surf2);border-radius:5px;font-family:'DM Mono',monospace;font-size:.55rem;color:var(--txt3);">MC</span>
+        <span
+          style="padding:.22rem .5rem;background:var(--surf2);border-radius:5px;font-family:'DM Mono',monospace;font-size:.55rem;color:var(--txt3);">AMEX</span>
+        <span
+          style="padding:.22rem .5rem;background:var(--surf2);border-radius:5px;font-family:'DM Mono',monospace;font-size:.55rem;color:var(--txt3);">UPI</span>
+        <span
+          style="padding:.22rem .5rem;background:var(--surf2);border-radius:5px;font-family:'DM Mono',monospace;font-size:.55rem;color:var(--txt3);">GPAY</span>
+      </div>
+      <div style="margin-bottom:1rem;"><label class="f-lbl">Full Name</label><input class="f-inp" type="text" id="f-nm"
+          placeholder="John Doe" /></div>
+      <div style="margin-bottom:1rem;"><label class="f-lbl">Email</label><input class="f-inp" type="email" id="f-em"
+          placeholder="john@example.com" /></div>
+      <div style="margin-bottom:1rem;"><label class="f-lbl">Phone</label><input class="f-inp" type="tel" id="f-ph"
+          placeholder="+91 98765 43210" /></div>
+      <div style="margin-bottom:1rem;"><label class="f-lbl">Card Number</label><input class="f-inp" type="text"
+          id="f-cd" placeholder="4242 4242 4242 4242" maxlength="19" oninput="fmtCard(this)" /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+        <div><label class="f-lbl">Expiry</label><input class="f-inp" type="text" id="f-ex" placeholder="MM / YY"
+            maxlength="7" oninput="fmtExp(this)" /></div>
+        <div><label class="f-lbl">CVV</label><input class="f-inp" type="password" id="f-cv" placeholder="•••"
+            maxlength="4" /></div>
+      </div>
+      <button class="co-btn" onclick="processPayment()">⚡ CONFIRM &amp; PAY ₹<span id="pay-amt">499</span></button>
+      <div id="pay-res"></div>
+      <div
+        style="margin-top:.9rem;text-align:center;font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.1em;color:var(--txt3);">
+        🔒 256-BIT SSL · PCI DSS COMPLIANT · DEMO MODE</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
